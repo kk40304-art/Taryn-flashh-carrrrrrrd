@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Welcome Taryn</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #2b1607;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.55) 0 2px, transparent 3px),
+      radial-gradient(circle at 78% 28%, rgba(255,255,255,.5) 0 2px, transparent 3px),
+      linear-gradient(135deg, #fff2bd 0%, #ffd26a 35%, #ff8b3d 72%, #d73520 100%);
+  }
+  body::before {
+    content: "🍔 🍟 🌭 🥤 🍕 🍗 🍔 🍟 🌭 🥤 🍕 🍗";
+    position: fixed;
+    inset: 0;
+    font-size: 52px;
+    line-height: 1.9;
+    opacity: .12;
+    transform: rotate(-10deg) scale(1.1);
+    word-spacing: 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .app {
+    position: relative;
+    z-index: 1;
+    width: min(980px, 94vw);
+    margin: 0 auto;
+    padding: 26px 0 40px;
+  }
+  .screen {
+    min-height: 88vh;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+  }
+  .screen.active { display: flex; }
+  .panel {
+    width: min(760px, 100%);
+    background: rgba(255,255,255,.88);
+    border: 5px solid rgba(92,35,9,.18);
+    border-radius: 32px;
+    box-shadow: 0 22px 45px rgba(80, 28, 6, .25);
+    padding: 34px;
+    backdrop-filter: blur(5px);
+  }
+  h1 {
+    font-size: clamp(44px, 8vw, 84px);
+    margin: 0 0 26px;
+    text-transform: lowercase;
+    letter-spacing: 1px;
+  }
+  .btn {
+    appearance: none;
+    border: 0;
+    border-radius: 22px;
+    padding: 17px 34px;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(180deg, #ffdc50, #ff9d26);
+    color: #421900;
+    box-shadow: 0 8px 0 #b74b16, 0 12px 25px rgba(0,0,0,.2);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #b74b16, 0 6px 18px rgba(0,0,0,.2); }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 18px;
+    color: #fff;
+    font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0,0,0,.28);
+  }
+  .badge {
+    background: rgba(72, 24, 5, .72);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 999px;
+    padding: 10px 16px;
+  }
+  .card {
+    width: min(720px, 100%);
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    padding: 26px;
+    margin: 0 auto 22px;
+    background: rgba(255,255,255,.94);
+    border: 6px solid #fff1a8;
+    border-radius: 34px;
+    box-shadow: 0 18px 36px rgba(71, 24, 2, .25);
+  }
+  .hanzi {
+    font-size: clamp(54px, 10vw, 98px);
+    font-weight: 900;
+    line-height: 1;
+    color: #351406;
+  }
+  .pinyin {
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 800;
+    color: #a63813;
+  }
+  .options {
+    width: min(760px, 100%);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 0 auto;
+  }
+  .option {
+    min-height: 92px;
+    border: 4px solid transparent;
+    border-radius: 22px;
+    background: rgba(255,255,255,.93);
+    color: #321204;
+    font-size: 17px;
+    font-weight: 800;
+    padding: 12px;
+    cursor: pointer;
+    box-shadow: 0 9px 18px rgba(77, 25, 4, .16);
+    transition: transform .12s ease, border .12s ease, background .12s ease;
+  }
+  .option:hover:not(:disabled) { transform: translateY(-3px); background: #fff9de; }
+  .option:disabled { cursor: default; }
+  .option.correct { border-color: #18a558; background: #dcffe9; }
+  .option.wrong { border-color: #e32626; background: #ffe2df; }
+  .feedback {
+    min-height: 66px;
+    margin: 18px auto 14px;
+    font-size: 21px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,.38);
+  }
+  .nextWrap { min-height: 68px; }
+  .small { font-size: 17px; opacity: .9; margin-top: 14px; }
+  .scoreNum { font-size: clamp(54px, 10vw, 96px); font-weight: 900; margin: 10px 0; color: #c73517; }
+  .encourage { font-size: 25px; font-weight: 800; line-height: 1.45; margin: 16px 0 28px; }
+  @media (max-width: 800px) {
+    .options { grid-template-columns: 1fr; }
+    .option { min-height: 66px; }
+    .panel { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="startScreen" class="screen active">
+    <div class="panel">
+      <h1>welcome taryn</h1>
+      <button class="btn" onclick="startGame()">Start</button>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen">
+    <div class="topbar">
+      <div class="badge" id="progress">Card 1 / 1</div>
+      <div class="badge" id="scoreNow">Score: 0</div>
+    </div>
+    <div class="card">
+      <div class="hanzi" id="hanzi">感冒</div>
+      <div class="pinyin" id="pinyin">gǎnmào</div>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="nextWrap">
+      <button class="btn" id="nextBtn" onclick="nextCard()" style="display:none;">Next</button>
+    </div>
+  </section>
+
+  <section id="endScreen" class="screen">
+    <div class="panel">
+      <h1>finished!</h1>
+      <div class="scoreNum" id="finalScore">100</div>
+      <div class="encourage" id="finalMessage"></div>
+      <button class="btn" onclick="startGame()">Restart</button>
+      <div class="small">Great practice, Taryn!</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const words = [
+  {hanzi:'感冒', pinyin:'gǎnmào', english:'catch a cold'},
+  {hanzi:'發燒', pinyin:'fāshāo', english:'have a fever'},
+  {hanzi:'生病', pinyin:'shēngbìng', english:'get sick'},
+  {hanzi:'醫生', pinyin:'yīshēng', english:'doctor'},
+  {hanzi:'醫院', pinyin:'yīyuàn', english:'hospital'},
+  {hanzi:'口罩', pinyin:'kǒuzhào', english:'mask'},
+  {hanzi:'健康', pinyin:'jiànkāng', english:'healthy / health'},
+  {hanzi:'身體', pinyin:'shēntǐ', english:'body'},
+  {hanzi:'不舒服', pinyin:'bù shūfu', english:'feel sick'},
+  {hanzi:'需要', pinyin:'xūyào', english:'need'},
+  {hanzi:'咳嗽', pinyin:'késòu', english:'cough'},
+  {hanzi:'頭痛', pinyin:'tóu tòng', english:'headache'},
+  {hanzi:'肚子', pinyin:'dùzi', english:'belly / stomach'},
+  {hanzi:'藥', pinyin:'yào', english:'medicine'},
+  {hanzi:'記得', pinyin:'jìde', english:'remember'},
+  {hanzi:'擔心', pinyin:'dānxīn', english:'worry'},
+  {hanzi:'告訴', pinyin:'gàosu', english:'tell'},
+  {hanzi:'洗手', pinyin:'xǐshǒu', english:'wash hands'},
+  {hanzi:'戴', pinyin:'dài', english:'wear'},
+  {hanzi:'鼻子', pinyin:'bízi', english:'nose'},
+  {hanzi:'眼睛', pinyin:'yǎnjīng', english:'eyes'},
+  {hanzi:'耳朵', pinyin:'ěrduo', english:'ears'},
+  {hanzi:'頭髮', pinyin:'tóufǎ', english:'hair'},
+  {hanzi:'接電話', pinyin:'jiē diànhuà', english:'answer the phone'},
+  {hanzi:'號碼', pinyin:'hàomǎ', english:'number'},
+  {hanzi:'多', pinyin:'duō', english:'more / do more'},
+  {hanzi:'少', pinyin:'shǎo', english:'less / do less'},
+  {hanzi:'如果', pinyin:'rúguǒ', english:'if'},
+  {hanzi:'就', pinyin:'jiù', english:'then'},
+  {hanzi:'會', pinyin:'huì', english:'can / will'},
+  {hanzi:'跟', pinyin:'gēn', english:'with'},
+  {hanzi:'以前', pinyin:'yǐqián', english:'before / in the past'},
+  {hanzi:'現在', pinyin:'xiànzài', english:'now'},
+  {hanzi:'走路', pinyin:'zǒulù', english:'walk'},
+  {hanzi:'工作', pinyin:'gōngzuò', english:'work'},
+  {hanzi:'運動', pinyin:'yùndòng', english:'exercise'},
+  {hanzi:'下班', pinyin:'xiàbān', english:'get off work'},
+  {hanzi:'手機', pinyin:'shǒujī', english:'cell phone'},
+  {hanzi:'電視', pinyin:'diànshì', english:'TV'},
+  {hanzi:'舒服', pinyin:'shūfu', english:'comfortable'},
+  {hanzi:'覺得', pinyin:'juéde', english:'think / feel'},
+  {hanzi:'大家', pinyin:'dàjiā', english:'everyone'},
+  {hanzi:'應該', pinyin:'yīnggāi', english:'should'},
+  {hanzi:'不同意', pinyin:'bù tóngyì', english:'disagree'},
+  {hanzi:'生活', pinyin:'shēnghuó', english:'life / to live'},
+  {hanzi:'辛苦', pinyin:'xīnkǔ', english:'hard / tiring'},
+  {hanzi:'冷氣', pinyin:'lěngqì', english:'air conditioner'},
+  {hanzi:'壓力', pinyin:'yālì', english:'pressure / stress'},
+  {hanzi:'問題', pinyin:'wèntí', english:'question / problem'},
+  {hanzi:'零下', pinyin:'língxià', english:'below zero / minus degrees'},
+  {hanzi:'高原', pinyin:'gāoyuán', english:'highland'},
+  {hanzi:'努力', pinyin:'nǔlì', english:'hard work / effort'},
+  {hanzi:'奴隸', pinyin:'núlì', english:'slave'},
+  {hanzi:'偷懶', pinyin:'tōulǎn', english:'slack off'},
+  {hanzi:'討厭', pinyin:'tǎoyàn', english:'hate / dislike'},
+  {hanzi:'恨', pinyin:'hèn', english:'hate strongly'},
+  {hanzi:'適應', pinyin:'shìyìng', english:'adapt'},
+  {hanzi:'熱帶', pinyin:'rèdài', english:'tropical'},
+  {hanzi:'麻煩', pinyin:'máfan', english:'trouble / troublesome'},
+  {hanzi:'等', pinyin:'děng', english:'wait'},
+  {hanzi:'等待', pinyin:'děngdài', english:'wait'},
+  {hanzi:'等很久', pinyin:'děng hěn jiǔ', english:'wait for a long time'},
+  {hanzi:'傳染', pinyin:'chuánrǎn', english:'infect / contagious'},
+  {hanzi:'病毒', pinyin:'bìngdú', english:'virus'},
+  {hanzi:'親', pinyin:'qīn', english:'kiss'},
+  {hanzi:'遊戲', pinyin:'yóuxì', english:'game'},
+  {hanzi:'埋', pinyin:'mái', english:'bury'},
+  {hanzi:'其他的', pinyin:'qítā de', english:'the rest / others'},
+  {hanzi:'拉肚子', pinyin:'lā dùzi', english:'diarrhea'},
+  {hanzi:'吐', pinyin:'tù', english:'vomit'},
+  {hanzi:'肚子痛', pinyin:'dùzi tòng', english:'stomachache'},
+  {hanzi:'變異', pinyin:'biànyì', english:'mutation'},
+  {hanzi:'便祕', pinyin:'biànmì', english:'constipation'},
+  {hanzi:'動手術', pinyin:'dòng shǒushù', english:'have surgery'},
+  {hanzi:'隱私', pinyin:'yǐnsī', english:'privacy'},
+  {hanzi:'空氣品質', pinyin:'kōngqì pǐnzhí', english:'air quality'},
+  {hanzi:'商場', pinyin:'shāngchǎng', english:'bazaar / mall'},
+  {hanzi:'抱', pinyin:'bào', english:'hug'},
+  {hanzi:'腿', pinyin:'tuǐ', english:'leg'},
+  {hanzi:'雞腿', pinyin:'jītuǐ', english:'chicken leg'},
+  {hanzi:'歧視', pinyin:'qíshì', english:'discriminate'}
+];
+
+let deck = [];
+let current = 0;
+let correctCount = 0;
+let answered = false;
+
+function shuffle(array) {
+  const a = [...array];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startGame() {
+  deck = shuffle(words);
+  current = 0;
+  correctCount = 0;
+  answered = false;
+  showScreen('gameScreen');
+  renderCard();
+}
+
+function renderCard() {
+  answered = false;
+  const item = deck[current];
+  document.getElementById('hanzi').textContent = item.hanzi;
+  document.getElementById('pinyin').textContent = item.pinyin;
+  document.getElementById('progress').textContent = `Card ${current + 1} / ${deck.length}`;
+  document.getElementById('scoreNow').textContent = `Score: ${correctCount}`;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+
+  const wrongPool = words.filter(w => w.english !== item.english);
+  const choices = shuffle([item, ...shuffle(wrongPool).slice(0, 4)]);
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+  choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = choice.english;
+    btn.onclick = () => chooseAnswer(btn, choice, item);
+    box.appendChild(btn);
+  });
+}
+
+function chooseAnswer(button, choice, answer) {
+  if (answered) return;
+  answered = true;
+  const buttons = [...document.querySelectorAll('.option')];
+  buttons.forEach(b => b.disabled = true);
+
+  if (choice.english === answer.english) {
+    button.classList.add('correct');
+    correctCount++;
+    document.getElementById('feedback').textContent = 'Correct! Nice job.';
+  } else {
+    button.classList.add('wrong');
+    buttons.forEach(b => {
+      if (b.textContent === answer.english) b.classList.add('correct');
+    });
+    document.getElementById('feedback').textContent = `Not quite. Correct answer: ${answer.english}`;
+  }
+  document.getElementById('scoreNow').textContent = `Score: ${correctCount}`;
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextCard() {
+  current++;
+  if (current >= deck.length) endGame();
+  else renderCard();
+}
+
+function endGame() {
+  const score = Math.round((correctCount / deck.length) * 100);
+  document.getElementById('finalScore').textContent = `${score}/100`;
+  document.getElementById('finalMessage').textContent = score >= 90
+    ? 'Amazing work! You remembered so many words. Keep going — your Chinese is getting stronger!'
+    : 'Good practice! Every mistake helps your brain remember. Try again and beat your score!';
+  showScreen('endScreen');
+}
+</script>
+</body>
+</html>
